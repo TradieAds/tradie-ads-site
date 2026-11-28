@@ -1,0 +1,93 @@
+{
+ "ok": true,
+ "demo": true,
+ "account": "",
+ "fetched_at": "2026-11-28T18:00:00Z",
+ "adsets": [
+  {
+   "name": "TEST Electric | Jefferson Park 20mi | Homeowners 25-65 | FB+IG",
+   "status": "ACTIVE",
+   "budget": {
+    "lifetime": 1000
+   },
+   "geo": {
+    "circles": [
+     {
+      "lat": 41.9707,
+      "lng": -87.7609,
+      "radius_mi": 20,
+      "label": "Jefferson Park, Chicago"
+     }
+    ],
+    "places": [],
+    "excluded": [
+     "Gary, IN",
+     "Hammond, IN"
+    ],
+    "age": "25-65"
+   }
+  }
+ ],
+ "ads": [
+  {
+   "name": "TEST Electric | Ad 1 Offer callout | DEMO",
+   "image": "ops-demo/test-electric/ad1.png",
+   "headlines": [
+    "$100 Off Your Chicago EV Charger Install",
+    "Licensed Installers, One Price Upfront"
+   ],
+   "primary": [
+    "Hey Chicago EV drivers, $100 off your Level 2 charger install when you book by January 31.\n\nChicago winters eat your range, and a wall outlet only adds about 4 miles an hour. One cold night isn't enough to top you back up.\n\nHere's how TEST Electric handles it:\n\n✅ Permit and inspection handled\n✅ Licensed and insured in Illinois\n✅ One price in writing, no surprises\n✅ Most installs done in one visit\n✅ Tesla Certified and ChargePoint Certified installer\n✅ 4.8 stars across 112 Google reviews\n\n⚠️ The only thing that moves your price is the distance from your panel to where the charger goes.\n\n$100 off when you book by January 31.\n👇 Tap Get Quote, answer 3 quick questions, and we'll call you with your price."
+   ],
+   "descriptions": [
+    "Free quote · Permit handled · Book by Jan 31"
+   ],
+   "cta": "Get quote",
+   "status": "ACTIVE",
+   "spend": 131.42,
+   "leads": 5,
+   "clicks": 96,
+   "created": "2026-11-17"
+  },
+  {
+   "name": "TEST Electric | Ad 2 Charged by morning | DEMO",
+   "image": "ops-demo/test-electric/ad2.png",
+   "headlines": [
+    "Wake Up to a Full Charge, Chicago",
+    "$100 Off Home EV Chargers by Jan 31"
+   ],
+   "primary": [
+    "What if your EV was fully charged before your morning coffee? ☕\n\nNo more circling for a public charger on a January night. No more 40 hours on a wall outlet after a long weekend.\n\nA Level 2 charger adds about 25–30 miles of range every hour. Plug in at dinner, wake up full.\n\nWhy North Side homeowners choose TEST Electric:\n\n✅ Permit and inspection handled\n✅ Licensed and insured in Illinois\n✅ One price in writing, no surprises\n✅ Most installs done in one visit\n✅ Tesla Certified and ChargePoint Certified installer\n✅ 4.8 stars across 112 Google reviews\n\n⚠️ Even a full panel isn't a dead end. We'll tell you on the first call if you need an upgrade, and what it costs.\n\n$100 off your install when you book by January 31.\n👇 Tap Get Quote, answer 3 quick questions, and we'll call you with your price."
+   ],
+   "descriptions": [
+    "Level 2 installs · Most done in one visit"
+   ],
+   "cta": "Get quote",
+   "status": "ACTIVE",
+   "spend": 118.07,
+   "leads": 6,
+   "clicks": 121,
+   "created": "2026-11-17"
+  },
+  {
+   "name": "TEST Electric | Ad 3 One number | DEMO",
+   "image": "ops-demo/test-electric/ad3.png",
+   "headlines": [
+    "One Price. No Surprises on Install Day",
+    "$100 Off EV Charger Installs in Chicago"
+   ],
+   "primary": [
+    "Got a cheap EV charger quote? Ask what it covers.\n\nSome quotes leave out the permit, the inspection or the wiring run from your panel, then add them on install day.\n\nHere's what's in a TEST Electric price:\n\n✅ Permit and inspection included\n✅ Wiring from your panel, charger mounted and tested\n✅ Licensed and insured in Illinois\n✅ 2-year workmanship warranty\n✅ $0 down financing available for qualified buyers\n✅ 4.8 stars across 112 Google reviews\n\n⚠️ A free quote costs you nothing, and it's one number in writing.\n\n$100 off when you book by January 31.\n👇 Tap Get Quote, answer 3 quick questions, and we'll call you with your price."
+   ],
+   "descriptions": [
+    "One written price · $0 down financing available"
+   ],
+   "cta": "Get quote",
+   "status": "ACTIVE",
+   "spend": 84.66,
+   "leads": 2,
+   "clicks": 58,
+   "created": "2026-11-17"
+  }
+ ]
+}

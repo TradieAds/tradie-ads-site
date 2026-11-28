@@ -421,6 +421,8 @@
       tile(tiles, "Cost per lead", leads ? money(spend / leads, true) : "—");
       tile(tiles, "Strategy calls booked", num(booked), booked == null ? "GHL not connected" : us.upcoming + " upcoming");
       tile(tiles, "Show rate", pct(us.showed, us.showed + us.no_show), us.showed + " showed · " + us.no_show + " no-show");
+      if (us.dial_leads != null) tile(tiles, "Avg. dials per lead", us.dial_leads ? (us.dials / us.dial_leads).toFixed(1) : "—",
+        num(us.dials) + " dials · " + us.leads_called + " of " + us.dial_leads + " leads called");
       tile(tiles, "Clients won", num(won), "from onboarding sign-ups");
       tile(tiles, "Cost per client", won ? money(spend / won) : "—", "ad spend ÷ clients won");
       tile(tiles, "Fees signed", money(us.fees_won), "service fees of clients won");
@@ -447,6 +449,7 @@
     var bar = el("button", "bar"); bar.type = "button";
     var row = el("div", "crow");
     var nm = el("div", "nm"); nm.appendChild(el("b", null, c.business));
+    if (c.demo) { var dp = pill("DEMO"); dp.title = "Made-up client data for demos. Not counted in clients won."; nm.appendChild(document.createTextNode(" ")); nm.appendChild(dp); }
     var pkg = c.term_days ? (c.term_days === 14 ? "2-week starter" : c.term_days + "-day package") + " · " + money(c.total) + " total" : "No package on file";
     nm.appendChild(el("span", null, pkg)); row.appendChild(nm);
     function k(label, value) { var d = el("div", "k"); d.appendChild(el("b", null, value)); d.appendChild(el("span", null, label)); row.appendChild(d); }
@@ -649,18 +652,27 @@
     h.appendChild(el("h3", null, "Ads")); var sub = el("span", null, "Loading from Meta…"); h.appendChild(sub);
     blk.appendChild(h); box.appendChild(blk);
     var content = el("div"); blk.appendChild(content);
-    api("client_ads", { token: (auth() || {}).token, email: c.email, refresh: !!refresh }).then(function (r) {
+    var slug = String(c.business).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    var adsReq = c.demo   // demo clients: made-up ads from site/ops-demo/<business-slug>.json, not Meta
+      ? fetch("ops-demo/" + slug + ".json", { cache: "no-store" }).then(function (x) { return x.ok ? x.json() : { ok: true, demo: true, adsets: [], ads: [] }; })
+      : api("client_ads", { token: (auth() || {}).token, email: c.email, refresh: !!refresh });
+    adsReq.then(function (r) {
       content.innerHTML = "";
       if (!r.ok) { sub.textContent = ""; content.appendChild(el("p", "soft-note", r.error === "meta" ? "Meta said: " + r.message : "Couldn't load ads. Try Refresh.")); return; }
       if (r.status === "no_account") { sub.textContent = ""; content.appendChild(el("p", "soft-note", "No ad account linked yet. Once they've given partner access, put their ad account number in the meta_ad_account_id column of the Clients sheet and their ads show up here.")); return; }
       if (r.status === "no_token") { sub.textContent = ""; content.appendChild(el("p", "soft-note", "Meta isn't connected yet (META_TOKEN script property).")); return; }
       var live = r.ads.filter(function (a) { return a.status === "ACTIVE"; }).length;
+      if (r.demo) {
+        sub.textContent = r.ads.length ? r.ads.length + " demo ads · made-up numbers, not in Meta" : "";
+        if (!r.ads.length) { content.appendChild(el("p", "soft-note", "Demo client with no demo ads yet.")); return; }
+      } else {
       sub.textContent = r.ads.length + " ad" + (r.ads.length === 1 ? "" : "s") + " · " + live + " live · updated " + ago(r.fetched_at) + " · ";
       var link = el("a", null, "Open in Ads Manager"); link.href = "https://adsmanager.facebook.com/adsmanager/manage/ads?act=" + r.account; link.target = "_blank"; link.rel = "noopener";
       sub.appendChild(link);
       sub.appendChild(document.createTextNode(" · "));
       var rf = el("a", null, "Reload"); rf.href = "#"; rf.addEventListener("click", function (e) { e.preventDefault(); blk.remove(); adsBlock(box, c, true, null); });
       sub.appendChild(rf);
+      }
 
       if (r.adsets.length) {
         var sets = el("div", "adsets");
