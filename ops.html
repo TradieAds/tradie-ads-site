@@ -185,7 +185,7 @@
   .fb-more { background: none; border: 0; padding: 0 14px 10px; font-family: inherit; font-weight: 600; font-size: 14px; color: #65676b; cursor: pointer; text-align: left; }
   .fb-pic { background: #f0f2f5; display: grid; place-items: center; color: var(--soft); font-size: 13px; min-height: 120px; }
   .fb-pic img, .fb-pic video { width: 100%; height: auto; display: block; }
-  .fb-pic video { background: #000; max-height: 560px; }
+  .fb-pic video { background: #000; object-fit: cover; }
   .fb-ft { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: #f0f2f5; }
   .fb-ft div { min-width: 0; }
   .fb-dom { font-size: 12px; color: #65676b; text-transform: uppercase; }
@@ -731,7 +731,8 @@
     var pic = el("div", "fb-pic");
     if (a.video) {   // video ads play right in the card (sound on when you press play)
       var vid = el("video"); vid.src = a.video; vid.controls = true; vid.preload = "none"; vid.playsInline = true;
-      if (a.image) vid.poster = a.image;
+      if (a.poster || a.image) vid.poster = a.poster || a.image;   // full-size first frame from Meta, else the ad thumbnail
+      if (a.video_size) vid.style.aspectRatio = a.video_size[0] + " / " + a.video_size[1];   // same box before and while playing
       vid.onerror = function () { if (!a.image) return; pic.innerHTML = ""; var im = el("img"); im.src = a.image; im.alt = ""; pic.appendChild(im); };
       pic.appendChild(vid);
     } else if (a.image) {
