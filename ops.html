@@ -150,20 +150,31 @@
   .adset { border: 1px solid var(--edge); border-radius: 12px; padding: 10px 14px; font-size: 13.5px; color: var(--text); display: grid; gap: 3px; }
   .adset b { color: var(--ink); }
   .adset .geo { color: var(--muted); }
-  .ads { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .ads { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
   .ad { border: 1px solid var(--edge); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; background: #fff; }
-  .ad .pic { aspect-ratio: 1 / 1; background: var(--row); display: grid; place-items: center; color: var(--soft); font-size: 13px; }
-  .ad .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .ad .adin { padding: 12px 14px 14px; display: grid; gap: 8px; }
+  /* Facebook feed mock: page, primary text, creative, headline + button */
+  .fb { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #050505; border-bottom: 1px solid var(--edge); }
+  .fb-hd { display: flex; align-items: center; gap: 9px; padding: 12px 14px 8px; }
+  .fb-av { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #dadde1; background: #1f5eff; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 16px; overflow: hidden; flex: none; }
+  .fb-av img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+  .fb-nm { font-weight: 600; font-size: 14.5px; line-height: 1.2; }
+  .fb-sp { font-size: 12.5px; color: #65676b; }
+  .fb-tx { padding: 0 14px 10px; font-size: 14.5px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .fb-tx.clip { max-height: calc(1.35em * 5); overflow: hidden; }
+  .fb-more { background: none; border: 0; padding: 0 14px 10px; font-family: inherit; font-weight: 600; font-size: 14px; color: #65676b; cursor: pointer; text-align: left; }
+  .fb-pic { background: #f0f2f5; display: grid; place-items: center; color: var(--soft); font-size: 13px; min-height: 120px; }
+  .fb-pic img { width: 100%; height: auto; display: block; }
+  .fb-ft { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: #f0f2f5; }
+  .fb-ft div { min-width: 0; }
+  .fb-dom { font-size: 12px; color: #65676b; text-transform: uppercase; }
+  .fb-hl { font-weight: 600; font-size: 15px; line-height: 1.25; }
+  .fb-btn { flex: none; background: #e4e6eb; color: #050505; font-weight: 600; font-size: 14px; border-radius: 6px; padding: 8px 12px; white-space: nowrap; }
+  .ad .adin { padding: 12px 14px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .ad .adtop { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-  .ad .nm { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ad .nm { min-width: 0; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ad small { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
-  .ad .hl { font: 700 15px/1.3 Inter, sans-serif; color: var(--ink); }
-  .ad .hl + .hl { margin-top: 4px; }
-  .ad .body-txt { font-size: 13.5px; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
-  .ad .body-txt.full { display: block; }
-  .ad .more { background: none; border: 0; color: var(--blue); font: 600 13px Inter, sans-serif; cursor: pointer; padding: 0; justify-self: start; }
-  .ad .alt { font-size: 12.5px; color: var(--muted); }
+  .ad .hl { font: 600 13.5px/1.3 Inter, sans-serif; color: var(--ink); }
+  .ad .alt { font-size: 12.5px; color: var(--muted); white-space: pre-wrap; }
   .ad .nums { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--edge); padding-top: 8px; font-variant-numeric: tabular-nums; }
   .ad .nums b { color: var(--ink); }
   .cta-chip { display: inline-block; font-size: 12px; font-weight: 700; color: var(--ink); background: var(--row); border: 1px solid var(--edge); border-radius: 7px; padding: 3px 8px; text-transform: capitalize; }
@@ -687,43 +698,49 @@
       }
       if (!r.ads.length) { content.appendChild(el("p", "soft-note", "No ads in their account yet.")); return; }
       var grid = el("div", "ads");
-      r.ads.forEach(function (a) { grid.appendChild(adCard(a)); });
+      var page = { name: (r.page && r.page.name) || c.business, logo: (r.page && r.page.logo) || "" };
+      r.ads.forEach(function (a) { grid.appendChild(adCard(a, page)); });
       content.appendChild(grid);
     }, function () { sub.textContent = ""; content.appendChild(el("p", "soft-note", "Couldn't reach the server.")); });
   }
-  function adCard(a) {
-    var card = el("div", "ad"), pic = el("div", "pic");
+  /** One ad, shown the way it looks in the Facebook feed, with our notes and results underneath. */
+  function adCard(a, page) {
+    var card = el("div", "ad"), fb = el("div", "fb");
+    var hd = el("div", "fb-hd"), av = el("div", "fb-av");
+    if (page.logo) { var lg = el("img"); lg.src = page.logo; lg.alt = ""; lg.onerror = function () { av.innerHTML = ""; av.textContent = page.name.charAt(0).toUpperCase(); }; av.appendChild(lg); }
+    else av.textContent = page.name.charAt(0).toUpperCase();
+    var who = el("div"); who.appendChild(el("div", "fb-nm", page.name)); who.appendChild(el("div", "fb-sp", "Sponsored"));
+    hd.appendChild(av); hd.appendChild(who); fb.appendChild(hd);
+    if (a.primary.length) {
+      var txt = el("div", "fb-tx clip", a.primary[0]); fb.appendChild(txt);
+      var more = el("button", "fb-more", "See more"); more.type = "button"; more.hidden = true; fb.appendChild(more);
+      more.addEventListener("click", function () { var clipped = txt.classList.toggle("clip"); more.textContent = clipped ? "See more" : "See less"; });
+      setTimeout(function () { if (txt.scrollHeight > txt.clientHeight + 2) more.hidden = false; }, 0);
+    }
+    var pic = el("div", "fb-pic");
     if (a.image) {
       var img = el("img"); img.src = a.image; img.alt = a.headlines[0] || a.name; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
       img.onerror = function () { pic.innerHTML = ""; pic.textContent = "Preview not available"; };
       pic.appendChild(img);
     } else pic.textContent = "No image";
-    card.appendChild(pic);
+    fb.appendChild(pic);
+    var ft = el("div", "fb-ft"), ftl = el("div");
+    ftl.appendChild(el("div", "fb-dom", "fb.me")); ftl.appendChild(el("div", "fb-hl", a.headlines[0] || ""));
+    ft.appendChild(ftl);
+    if (a.cta) ft.appendChild(el("span", "fb-btn", a.cta.charAt(0).toUpperCase() + a.cta.slice(1)));
+    fb.appendChild(ft); card.appendChild(fb);
+
     var inn = el("div", "adin"), top = el("div", "adtop");
     top.appendChild(el("span", "nm", a.name)); top.appendChild(pill(a.status)); inn.appendChild(top);
-    if (a.headlines.length) {
-      var hd = el("div"); hd.appendChild(el("small", null, a.headlines.length > 1 ? "Headlines (" + a.headlines.length + ", Meta rotates them)" : "Headline"));
-      a.headlines.forEach(function (x) { hd.appendChild(el("div", "hl", x)); }); inn.appendChild(hd);
+    if (a.headlines.length > 1) {
+      var hd2 = el("div"); hd2.appendChild(el("small", null, "Other headlines Meta rotates in"));
+      a.headlines.slice(1).forEach(function (x) { hd2.appendChild(el("div", "hl", x)); }); inn.appendChild(hd2);
     }
-    if (a.primary.length) {
-      var pd = el("div"); pd.appendChild(el("small", null, a.primary.length > 1 ? "Primary text (" + a.primary.length + " versions)" : "Primary text"));
-      var txt = el("div", "body-txt", a.primary[0]); pd.appendChild(txt);
-      a.primary.slice(1).forEach(function (x, i) { var alt = el("div", "body-txt alt", "Version " + (i + 2) + ": " + x); alt.hidden = true; pd.appendChild(alt); });
-      inn.appendChild(pd);
-      setTimeout(function () {
-        if (txt.scrollHeight > txt.clientHeight + 2 || a.primary.length > 1) {
-          var more = el("button", "more", "Show more"); more.type = "button";
-          more.addEventListener("click", function () {
-            var open = !txt.classList.contains("full"); txt.classList.toggle("full", open);
-            $$(".alt", pd).forEach(function (x) { x.hidden = !open; x.classList.toggle("full", open); });
-            more.textContent = open ? "Show less" : "Show more";
-          });
-          pd.appendChild(more);
-        }
-      }, 0);
+    if (a.primary.length > 1) {
+      var pd = el("div"); pd.appendChild(el("small", null, (a.primary.length - 1) + " more primary text version" + (a.primary.length > 2 ? "s" : "")));
+      a.primary.slice(1).forEach(function (x) { pd.appendChild(el("div", "alt", x)); }); inn.appendChild(pd);
     }
     if (a.descriptions.length) { var dd = el("div"); dd.appendChild(el("small", null, "Description")); dd.appendChild(el("div", "alt", a.descriptions.join(" · "))); inn.appendChild(dd); }
-    if (a.cta) { var cd = el("div"); cd.appendChild(el("span", "cta-chip", a.cta)); inn.appendChild(cd); }
     var nums = el("div", "nums");
     if (a.spend || a.leads) {
       nums.innerHTML = "<b>" + money(a.spend, true) + "</b> spent · <b>" + num(a.leads) + "</b> lead" + (a.leads === 1 ? "" : "s") + (a.leads ? " · CPL <b>" + money(a.spend / a.leads, true) + "</b>" : "") + " · " + num(a.clicks) + " clicks";
