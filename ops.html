@@ -169,6 +169,9 @@
   .adset b { color: var(--ink); }
   .adset .geo { color: var(--muted); }
   .ads { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+  .ads-off-h { margin: 22px 0 10px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .ads.off .fb { opacity: .55; filter: grayscale(.5); transition: opacity .2s, filter .2s; }
+  .ads.off .ad:hover .fb { opacity: 1; filter: none; }
   .ad { border: 1px solid var(--edge); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; background: #fff; }
   /* Facebook feed mock: page, primary text, creative, headline + button */
   .fb { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #050505; border-bottom: 1px solid var(--edge); }
@@ -181,7 +184,8 @@
   .fb-tx.clip { max-height: calc(1.35em * 5); overflow: hidden; }
   .fb-more { background: none; border: 0; padding: 0 14px 10px; font-family: inherit; font-weight: 600; font-size: 14px; color: #65676b; cursor: pointer; text-align: left; }
   .fb-pic { background: #f0f2f5; display: grid; place-items: center; color: var(--soft); font-size: 13px; min-height: 120px; }
-  .fb-pic img { width: 100%; height: auto; display: block; }
+  .fb-pic img, .fb-pic video { width: 100%; height: auto; display: block; }
+  .fb-pic video { background: #000; max-height: 560px; }
   .fb-ft { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: #f0f2f5; }
   .fb-ft div { min-width: 0; }
   .fb-dom { font-size: 12px; color: #65676b; text-transform: uppercase; }
@@ -682,11 +686,13 @@
       if (r.status === "no_account") { sub.textContent = ""; content.appendChild(el("p", "soft-note", "No ad account linked yet. Once they've given partner access, put their ad account number in the meta_ad_account_id column of the Clients sheet and their ads show up here.")); return; }
       if (r.status === "no_token") { sub.textContent = ""; content.appendChild(el("p", "soft-note", "Meta isn't connected yet (META_TOKEN script property).")); return; }
       var live = r.ads.filter(function (a) { return a.status === "ACTIVE"; }).length;
+      var isOff = function (a) { return /PAUSED$/.test(a.status); };   // turned off: the ad, its ad set or its campaign
+      var off = c.ours ? r.ads.filter(isOff) : [];
       if (r.demo) {
         sub.textContent = r.ads.length ? "demo ads · made-up numbers, not in Meta" : "";
         if (!r.ads.length) { content.appendChild(el("p", "soft-note", "Demo client with no demo ads yet.")); return; }
       } else {
-      sub.textContent = (r.ads.length > live ? r.ads.length - live + (c.ours ? " in review · " : " paused or in review · ") : "") + "updated " + ago(r.fetched_at) + " · ";
+      sub.textContent = (c.ours ? (off.length ? off.length + " turned off · " : "") : r.ads.length > live ? r.ads.length - live + " paused or in review · " : "") + "updated " + ago(r.fetched_at) + " · ";
       var link = el("a", null, "Open in Ads Manager"); link.href = "https://adsmanager.facebook.com/adsmanager/manage/ads?act=" + r.account; link.target = "_blank"; link.rel = "noopener";
       sub.appendChild(link);
       sub.appendChild(document.createTextNode(" · "));
@@ -700,8 +706,12 @@
       if (!r.ads.length) { content.appendChild(el("p", "soft-note", c.ours ? "No ads running right now." : "No ads in their account yet.")); return; }
       var grid = el("div", "ads");
       var page = { name: (r.page && r.page.name) || c.business, logo: (r.page && r.page.logo) || c.logo || "" };
-      r.ads.forEach(function (a) { grid.appendChild(adCard(a, page)); });
-      content.appendChild(grid);
+      r.ads.forEach(function (a) { if (off.indexOf(a) < 0) grid.appendChild(adCard(a, page)); });
+      if (grid.children.length) content.appendChild(grid);
+      if (off.length) {   // our own account: the ads we've switched off, under the live ones
+        content.appendChild(el("h4", "ads-off-h", "Turned off · " + off.length));
+        var og = el("div", "ads off"); off.forEach(function (a) { og.appendChild(adCard(a, page)); }); content.appendChild(og);
+      }
     }, function () { sub.textContent = ""; content.appendChild(el("p", "soft-note", "Couldn't reach the server.")); });
   }
   /** One ad, shown the way it looks in the Facebook feed, with our notes and results underneath. */
@@ -719,7 +729,12 @@
       setTimeout(function () { if (txt.scrollHeight > txt.clientHeight + 2) more.hidden = false; }, 0);
     }
     var pic = el("div", "fb-pic");
-    if (a.image) {
+    if (a.video) {   // video ads play right in the card (sound on when you press play)
+      var vid = el("video"); vid.src = a.video; vid.controls = true; vid.preload = "none"; vid.playsInline = true;
+      if (a.image) vid.poster = a.image;
+      vid.onerror = function () { if (!a.image) return; pic.innerHTML = ""; var im = el("img"); im.src = a.image; im.alt = ""; pic.appendChild(im); };
+      pic.appendChild(vid);
+    } else if (a.image) {
       var img = el("img"); img.src = a.image; img.alt = a.headlines[0] || a.name; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
       img.onerror = function () { pic.innerHTML = ""; pic.textContent = "Preview not available"; };
       pic.appendChild(img);
