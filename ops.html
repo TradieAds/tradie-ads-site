@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Daily Check · Tradie Ads</title>
+<title>Tradie Ads Operations</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <meta name="theme-color" content="#070b14">
@@ -226,7 +226,7 @@
 
   <section class="card signin" data-view="signin" hidden>
     <form data-form="email" novalidate>
-      <h1>Daily check</h1>
+      <h1>Tradie Ads Operations</h1>
       <p class="lede">Team sign-in. We'll email you a 6-digit code.</p>
       <label class="f" for="s-email">Email</label>
       <input class="in-field" id="s-email" name="email" type="email" autocomplete="email" required>
@@ -246,7 +246,7 @@
 
   <section data-view="dash" hidden>
     <div class="head">
-      <div><h1>Daily check</h1><p data-updated></p></div>
+      <div><h1>Tradie Ads Operations</h1><p data-updated></p></div>
       <div class="acts"><button type="button" class="ghost" data-refresh>Refresh</button></div>
     </div>
 
@@ -470,6 +470,7 @@
         }).join(" · ")));
         body.appendChild(sd);
       }
+      adsBlock(body, OUR_ADS, false, null);
       if (us.errors && us.errors.length) { var n = el("p", "note"); n.appendChild(el("b", null, "Not connected: ")); n.appendChild(document.createTextNode(us.errors.join(" · "))); body.appendChild(n); }
       observe(body);
     };
@@ -663,15 +664,17 @@
     return s2;
   }
 
+  var OUR_ADS = { business: "Tradie Ads", ours: true, logo: "assets/apple-touch-icon.png" };   // our own account in the same ad view
   /** The client's ads from Meta: picture, headline(s), primary text, CTA, status and results. Loaded when opened. */
   function adsBlock(box, c, refresh, areaMap) {
     var blk = el("div", "blk"), h = el("div", "blk-h");
-    h.appendChild(el("h3", null, "Ads")); var sub = el("span", null, "Loading from Meta…"); h.appendChild(sub);
+    var h3 = el("h3", null, "Ads"); h.appendChild(h3); var sub = el("span", null, "Loading from Meta…"); h.appendChild(sub);
     blk.appendChild(h); box.appendChild(blk);
     var content = el("div"); blk.appendChild(content);
     var slug = String(c.business).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     var adsReq = c.demo   // demo clients: made-up ads from site/ops-demo/<business-slug>.json, not Meta
       ? fetch("ops-demo/" + slug + ".json", { cache: "no-store" }).then(function (x) { return x.ok ? x.json() : { ok: true, demo: true, adsets: [], ads: [] }; })
+      : c.ours ? api("our_ads", { token: (auth() || {}).token, refresh: !!refresh })
       : api("client_ads", { token: (auth() || {}).token, email: c.email, refresh: !!refresh });
     adsReq.then(function (r) {
       content.innerHTML = "";
@@ -680,10 +683,10 @@
       if (r.status === "no_token") { sub.textContent = ""; content.appendChild(el("p", "soft-note", "Meta isn't connected yet (META_TOKEN script property).")); return; }
       var live = r.ads.filter(function (a) { return a.status === "ACTIVE"; }).length;
       if (r.demo) {
-        sub.textContent = r.ads.length ? r.ads.length + " demo ads · made-up numbers, not in Meta" : "";
+        sub.textContent = r.ads.length ? "demo ads · made-up numbers, not in Meta" : "";
         if (!r.ads.length) { content.appendChild(el("p", "soft-note", "Demo client with no demo ads yet.")); return; }
       } else {
-      sub.textContent = r.ads.length + " ad" + (r.ads.length === 1 ? "" : "s") + " · " + live + " live · updated " + ago(r.fetched_at) + " · ";
+      sub.textContent = (r.ads.length > live ? r.ads.length - live + (c.ours ? " in review · " : " paused or in review · ") : "") + "updated " + ago(r.fetched_at) + " · ";
       var link = el("a", null, "Open in Ads Manager"); link.href = "https://adsmanager.facebook.com/adsmanager/manage/ads?act=" + r.account; link.target = "_blank"; link.rel = "noopener";
       sub.appendChild(link);
       sub.appendChild(document.createTextNode(" · "));
@@ -691,20 +694,12 @@
       sub.appendChild(rf);
       }
 
-      if (r.adsets.length) {
-        var sets = el("div", "adsets");
-        r.adsets.forEach(function (s2) {
-          var d = el("div", "adset"), top = el("div"); top.style.display = "flex"; top.style.gap = "8px"; top.style.alignItems = "center"; top.style.flexWrap = "wrap";
-          top.appendChild(el("b", null, s2.name)); top.appendChild(pill(s2.status));
-          if (s2.budget) top.appendChild(el("span", "geo", s2.budget.daily ? money(s2.budget.daily, true) + "/day" : money(s2.budget.lifetime) + " lifetime"));
-          d.appendChild(top); d.appendChild(el("span", "geo", geoText(s2.geo))); sets.appendChild(d);
-        });
-        content.appendChild(sets);
-        if (areaMap) { var circles = []; r.adsets.forEach(function (s2) { circles = circles.concat(s2.geo.circles); }); areaMap.addCircles(circles); }
-      }
-      if (!r.ads.length) { content.appendChild(el("p", "soft-note", "No ads in their account yet.")); return; }
+      h3.textContent = "Ads: " + live + " ad" + (live === 1 ? "" : "s") + " currently running";
+      // Ad sets aren't listed; their radius targeting still goes on the target-area map.
+      if (areaMap && r.adsets.length) { var circles = []; r.adsets.forEach(function (s2) { circles = circles.concat(s2.geo.circles); }); areaMap.addCircles(circles); }
+      if (!r.ads.length) { content.appendChild(el("p", "soft-note", c.ours ? "No ads running right now." : "No ads in their account yet.")); return; }
       var grid = el("div", "ads");
-      var page = { name: (r.page && r.page.name) || c.business, logo: (r.page && r.page.logo) || "" };
+      var page = { name: (r.page && r.page.name) || c.business, logo: (r.page && r.page.logo) || c.logo || "" };
       r.ads.forEach(function (a) { grid.appendChild(adCard(a, page)); });
       content.appendChild(grid);
     }, function () { sub.textContent = ""; content.appendChild(el("p", "soft-note", "Couldn't reach the server.")); });

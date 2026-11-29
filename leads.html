@@ -227,7 +227,7 @@
     <div class="teamview" data-teamview hidden>
       <span class="tv-tag">Team view</span>
       <span>You're seeing <b data-tv-biz></b>'s dashboard exactly as they do. Read-only: outcomes can only be changed by the client.</span>
-      <a href="ops.html" data-tv-back style="margin-left:auto;font-weight:700;color:#5a4300">← Back to Daily check</a>
+      <a href="ops.html" data-tv-back style="margin-left:auto;font-weight:700;color:#5a4300">← Back to Operations</a>
     </div>
 
     <div class="titlebar">
@@ -393,7 +393,7 @@
     stopPoll(); try { sessionStorage.removeItem(VIEW_KEY); } catch (e) {}
     viewTok = null; view("offline");
     $("[data-view=offline] h1").textContent = text;
-    $("[data-view=offline] p").textContent = "Open it again from the Daily check: tradie-ads.com/ops → the client → Log in as client.";
+    $("[data-view=offline] p").textContent = "Open it again from Tradie Ads Operations: tradie-ads.com/ops → the client → Log in as client.";
     $("[data-signout]").hidden = true; $("[data-who]").textContent = "";
   }
   function leaveTeamView() { try { sessionStorage.removeItem(VIEW_KEY); } catch (e) {} location.href = "ops.html"; }
