@@ -68,6 +68,11 @@
   .sec.open .chev { transform: rotate(180deg); }
   .chev svg { width: 18px; height: 18px; }
   .sec .body { border-top: 1px solid var(--edge); padding: 16px 18px 18px; }
+  .body-wrap { display: grid; grid-template-rows: 0fr; overflow: hidden; visibility: hidden; transition: grid-template-rows .4s cubic-bezier(.2,.7,.2,1), visibility 0s .4s; }
+  .sec.open > .body-wrap { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .4s cubic-bezier(.2,.7,.2,1), visibility 0s; }
+  .body-wrap > .body { min-height: 0; transition: padding .4s cubic-bezier(.2,.7,.2,1); }
+  .sec:not(.open) > .body-wrap > .body { padding-top: 0; padding-bottom: 0; border-top-width: 0; }
+  @media (prefers-reduced-motion: reduce) { .body-wrap { transition: none !important; } }
   .us-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .us-title h2 { font-size: 20px; color: var(--ink); }
   .us-title span { font-size: 13px; color: var(--muted); }
@@ -102,7 +107,7 @@
   .clients-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin: 26px 0 12px; }
   .clients-head h2 { color: #fff; font-size: 22px; }
   .clients-head p { color: #b9c4dc; font-size: 14px; margin-top: 4px; }
-  .crow { display: grid; grid-template-columns: minmax(170px, 1.5fr) 110px 110px 150px; gap: 14px; align-items: center; }
+  .crow { display: grid; grid-template-columns: minmax(170px, 1.5fr) 120px 110px 110px 150px; gap: 14px; align-items: center; }
   .crow .nm b { display: block; color: var(--ink); font-size: 15.5px; font-weight: 700; }
   .crow .nm span, .crow .k span { font-size: 12.5px; color: var(--muted); display: block; }
   .crow .k b { font: 700 16px/1.2 Inter, sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -114,7 +119,7 @@
   .flag svg { width: 14px; height: 14px; flex: none; }
   .ok-line { font-size: 12.5px; color: var(--muted); }
   @media (max-width: 960px) {
-    .crow { grid-template-columns: 1fr 1fr 1fr; }
+    .crow { grid-template-columns: 1fr 1fr; }
     .crow .nm { grid-column: 1 / -1; }
     .crow .sold, .crow .flags { grid-column: 1 / -1; }
   }
@@ -137,11 +142,16 @@
   .area { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
   @media (max-width: 860px) { .area { grid-template-columns: 1fr; } }
   .area.solo { grid-template-columns: 1fr; }
-  details.about > summary { cursor: pointer; list-style: none; margin-bottom: 0; }
-  details.about > summary::-webkit-details-marker { display: none; }
-  details.about > summary h3::after { content: " ▸"; color: var(--muted); }
-  details.about[open] > summary { margin-bottom: 12px; }
-  details.about[open] > summary h3::after { content: " ▾"; }
+  .about > .blk-h { width: 100%; margin: 0; padding: 0; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; color: inherit; }
+  .about h3 { display: inline-flex; align-items: center; gap: 6px; }
+  .about-chev { display: inline-grid; width: 18px; height: 18px; color: var(--muted); transform: rotate(-90deg); transition: transform .3s ease; }
+  .about-chev svg { width: 18px; height: 18px; }
+  .about.open .about-chev { transform: rotate(0deg); }
+  .about-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .4s cubic-bezier(.2,.7,.2,1), opacity .3s ease; }
+  .about.open .about-body { grid-template-rows: 1fr; opacity: 1; }
+  .about-in { overflow: hidden; min-height: 0; }
+  .about-in > :first-child { margin-top: 12px; }
+  @media (prefers-reduced-motion: reduce) { .about-body, .about-chev { transition: none; } }
   .map { height: 280px; border-radius: 12px; border: 1px solid var(--edge); background: var(--row); overflow: hidden; z-index: 0; }
   .map-empty { height: 100%; display: grid; place-items: center; color: var(--muted); font-size: 13.5px; text-align: center; padding: 16px; }
   .facts { display: grid; gap: 10px; align-content: start; font-size: 14px; }
@@ -406,9 +416,12 @@
   /* ---------- collapsible sections: content is built on first open, rebuilt on refresh if open ---------- */
   function wireSection(sec, key, defaultOpen, build) {
     var bar = $(".bar", sec), body = $(".body", sec), map = openMap();
+    // .body-wrap slides the body open/closed (grid rows 0fr → 1fr); no slide on first paint or data refreshes.
+    var wrap = el("div", "body-wrap"); sec.insertBefore(wrap, body); wrap.appendChild(body);
     sec._build = build; sec._built = false; sec._open = key in map ? map[key] : defaultOpen;
     sec._set = function (o, save) {
-      sec._open = o; sec.classList.toggle("open", o); body.hidden = !o; bar.setAttribute("aria-expanded", String(o));
+      if (!save) { wrap.style.transition = "none"; requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.style.transition = ""; }); }); }
+      sec._open = o; sec.classList.toggle("open", o); body.inert = !o; bar.setAttribute("aria-expanded", String(o));
       if (o && !sec._built) { sec._built = true; body.innerHTML = ""; sec._build(body); }
       if (save) { var m = openMap(); m[key] = o; setItem(OPEN, JSON.stringify(m)); }
       if (o) setTimeout(function () { charts.forEach(function (d) { d(); }); }, 0);
@@ -436,8 +449,8 @@
       tile(tiles, "Ad spend", money(spend), "act_" + us.ad_account);
       tile(tiles, "Leads (Meta count)", num(leads), "GHL contacts are the true count");
       tile(tiles, "Cost per lead", leads ? money(spend / leads, true) : "—");
-      tile(tiles, "Strategy calls booked", num(booked), booked == null ? "GHL not connected" : us.upcoming + " upcoming");
-      tile(tiles, "Show rate", pct(us.showed, us.showed + us.no_show), us.showed + " showed · " + us.no_show + " no-show");
+      tile(tiles, "Strategy calls booked", booked == null ? "—" : num(booked), booked == null ? (us.calls_error || "GHL not connected") : us.upcoming + " upcoming");
+      tile(tiles, "Show rate", pct(us.showed, us.showed + us.no_show), us.showed + " showed · " + us.no_show + " no-show · from GHL call logs");
       if (us.dial_leads != null) tile(tiles, "Avg. dials per lead", us.dial_leads ? (us.dials / us.dial_leads).toFixed(1) : "—",
         num(us.dials) + " dials · " + us.leads_called + " of " + us.dial_leads + " leads called");
       tile(tiles, "Clients won", num(won), "from onboarding sign-ups");
@@ -447,6 +460,14 @@
       chart(ch, "Leads per day", days, us.leads, num, "leads");
       chart(ch, "Ad spend per day", days, us.spend, function (v) { return money(v); }, "spend");
       if (us.booked) chart(ch, "Calls booked per day", days, us.booked, num, "calls");
+      if (us.show_detail && us.show_detail.length) {   // each past strategy call and whether a 2+ min call happened
+        var sd = el("p", "note"); sd.appendChild(el("b", null, "Past calls: "));
+        sd.appendChild(document.createTextNode(us.show_detail.map(function (x) {
+          var m = Math.floor(x.call_secs / 60), sec = ("0" + x.call_secs % 60).slice(-2);
+          return x.name + " (" + dlabel(x.start.slice(0, 10)) + ") " + (x.showed ? "showed" + (x.call_secs ? ", " + m + ":" + sec + " call" : ", marked in GHL") : "no-show");
+        }).join(" · ")));
+        body.appendChild(sd);
+      }
       if (us.errors && us.errors.length) { var n = el("p", "note"); n.appendChild(el("b", null, "Not connected: ")); n.appendChild(document.createTextNode(us.errors.join(" · "))); body.appendChild(n); }
       observe(body);
     };
@@ -469,6 +490,7 @@
     if (c.demo) { var dp = pill("DEMO"); dp.title = "Made-up client data for demos. Not counted in clients won."; nm.appendChild(document.createTextNode(" ")); nm.appendChild(dp); }
     nm.appendChild(el("span", null, c.name || "")); row.appendChild(nm);
     function k(label, value) { var d = el("div", "k"); d.appendChild(el("b", null, value)); d.appendChild(el("span", null, label)); row.appendChild(d); }
+    k(c.spend === null ? "ad account not connected" : "total spend", c.spend === null ? "—" : money(c.spend_term));
     k(c.day ? (c.day > c.term_days ? "term ended" : "of " + c.term_days + " days") : "not launched", c.day ? "Day " + Math.min(c.day, c.term_days || c.day) : "—");
     k("leads in term", num(c.leads_term));
     k("CPL (target " + money(c.target_cpl) + ")", c.spend !== null && c.leads_term ? money(c.spend_term / c.leads_term, true) : "—");
@@ -531,9 +553,15 @@
   /** Onboarding Step 4 answers: what Vera diagnoses on the call (prices, speed to lead, who sells, capacity, constraint). */
   function profileBlock(box, c) {
     var p = c.profile || {}, has = p.callback || p.sales || p.capacity || p.constraint || p.price_ev || p.price_panel || p.price_gen;
-    var blk = el("details", "blk about"), h = el("summary", "blk-h");
-    h.appendChild(el("h3", null, "About their business")); h.appendChild(el("span", null, has ? "from onboarding Step 4" : "not answered yet (onboarding Step 4)"));
-    blk.appendChild(h);
+    // Collapsed by default; opens with a height slide (grid rows 0fr → 1fr).
+    var outer = el("div", "blk about"), h = el("button", "blk-h"); h.type = "button"; h.setAttribute("aria-expanded", "false");
+    var h3 = el("h3", null, "About their business"), chev = el("span", "about-chev");
+    chev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+    h3.appendChild(chev); h.appendChild(h3);
+    h.appendChild(el("span", null, has ? "from onboarding Step 4" : "not answered yet (onboarding Step 4)"));
+    outer.appendChild(h);
+    var wrap = el("div", "about-body"), blk = el("div", "about-in"); wrap.appendChild(blk); outer.appendChild(wrap);
+    h.addEventListener("click", function () { var open = outer.classList.toggle("open"); h.setAttribute("aria-expanded", String(open)); });
     var tiles = el("div", "tiles");
     var prices = [["EV charger", p.price_ev], ["Panel", p.price_panel], ["Generator", p.price_gen]].filter(function (x) { return x[1]; })
       .map(function (x) { return x[0] + " " + money(x[1]); }).join(" · ");
@@ -556,7 +584,7 @@
       var la = el("a", null, "Logo" + (p.logo_transparent === "yes" ? " (transparent)" : p.logo_transparent === "no" ? " (solid background)" : "")); la.href = p.logo; la.target = "_blank"; la.rel = "noopener";
       lg.appendChild(la); blk.appendChild(lg);
     }
-    box.appendChild(blk);
+    box.appendChild(outer);
   }
 
   /** Target area from onboarding Step 4, on a map. Returns a handle the ads block uses to add Meta's live targeting. */
