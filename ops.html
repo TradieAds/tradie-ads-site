@@ -459,6 +459,10 @@
       tile(tiles, "Show rate", pct(us.showed, us.showed + us.no_show), us.showed + " showed · " + us.no_show + " no-show · from GHL call logs");
       if (us.dial_leads != null) tile(tiles, "Avg. dials per lead", us.dial_leads ? (us.dials / us.dial_leads).toFixed(1) : "—",
         num(us.dials) + " dials · " + us.leads_called + " of " + us.dial_leads + " leads called");
+      if (us.total_dials != null) {
+        tile(tiles, "Total dials", num(us.total_dials), "outbound calls in the last 30 days, to anyone");
+        tile(tiles, "Conversations 2+ min", num(us.offer_calls), "calls that lasted 2 minutes or more");
+      }
       tile(tiles, "Offers made", offers == null ? "—" : num(offers), offers == null ? "backend not updated yet"
         : !us.offer_calls ? "$1,000 setup + $30/day said on a call · no calls yet"
         : us.offer_transcribed + " of " + us.offer_calls + " calls transcribed in GHL");
