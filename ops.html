@@ -445,9 +445,9 @@
     var days = d.days, us = d.us;
 
     // our account
-    var spend = sum(us.spend), leads = sum(us.leads), won = sum(us.clients_won), booked = us.booked ? sum(us.booked) : null;
+    var spend = sum(us.spend), leads = sum(us.leads), offers = us.offers ? sum(us.offers) : null, booked = us.booked ? sum(us.booked) : null;
     var sumBox = $("[data-us-summary]"); sumBox.innerHTML = "";
-    [["Spend", money(spend)], ["Leads", num(leads)], ["Cost per lead", leads ? money(spend / leads, true) : "—"], ["Calls booked", num(booked)], ["Clients won", num(won)]]
+    [["Spend", money(spend)], ["Leads", num(leads)], ["Cost per lead", leads ? money(spend / leads, true) : "—"], ["Calls booked", num(booked)], ["Offers made", num(offers)]]
       .forEach(function (p) { var s = el("span"); s.appendChild(el("b", null, p[1])); s.appendChild(document.createTextNode(" " + p[0].toLowerCase())); sumBox.appendChild(s); });
     var usSec = $('[data-sec="us"]');
     var usBuilt = function (body) {
@@ -459,9 +459,9 @@
       tile(tiles, "Show rate", pct(us.showed, us.showed + us.no_show), us.showed + " showed · " + us.no_show + " no-show · from GHL call logs");
       if (us.dial_leads != null) tile(tiles, "Avg. dials per lead", us.dial_leads ? (us.dials / us.dial_leads).toFixed(1) : "—",
         num(us.dials) + " dials · " + us.leads_called + " of " + us.dial_leads + " leads called");
-      tile(tiles, "Clients won", num(won), "from onboarding sign-ups");
-      tile(tiles, "Cost per client", won ? money(spend / won) : "—", "ad spend ÷ clients won");
-      tile(tiles, "Fees signed", money(us.fees_won), "service fees of clients won");
+      tile(tiles, "Offers made", offers == null ? "—" : num(offers), offers == null ? "backend not updated yet"
+        : !us.offer_calls ? "$1,000 setup + $30/day said on a call · no calls yet"
+        : us.offer_transcribed + " of " + us.offer_calls + " calls transcribed in GHL");
       var ch = el("div", "charts"); ch.style.setProperty("--n", us.booked ? 3 : 2); body.appendChild(ch);
       chart(ch, "Leads per day", days, us.leads, num, "leads");
       chart(ch, "Ad spend per day", days, us.spend, function (v) { return money(v); }, "spend");
@@ -473,6 +473,11 @@
           return x.name + " (" + dlabel(x.start.slice(0, 10)) + ") " + (x.showed ? "showed" + (x.call_secs ? ", " + m + ":" + sec + " call" : ", marked in GHL") : "no-show");
         }).join(" · ")));
         body.appendChild(sd);
+      }
+      if (us.offer_detail && us.offer_detail.length) {   // who heard the $1,000 + $30/day offer, from GHL call transcripts
+        var od = el("p", "note"); od.appendChild(el("b", null, "Offers made: "));
+        od.appendChild(document.createTextNode(us.offer_detail.map(function (x) { return x.name + " (" + dlabel(x.at.slice(0, 10)) + ")"; }).join(" · ")));
+        body.appendChild(od);
       }
       adsBlock(body, OUR_ADS, false, null);
       if (us.errors && us.errors.length) { var n = el("p", "note"); n.appendChild(el("b", null, "Not connected: ")); n.appendChild(document.createTextNode(us.errors.join(" · "))); body.appendChild(n); }
