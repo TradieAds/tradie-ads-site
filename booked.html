@@ -131,7 +131,6 @@
     <span class="badge">Action required</span>
     <h1>Wait! Your booking is <em>not confirmed</em></h1>
     <p class="watch">&#9660; Watch the short video below before your call &#9660;</p>
-    <p><span data-first-name></span><span data-you>You</span> picked a time, but we don't hold your spot until you watch the video and finish the 3 quick steps below. It takes about 10 minutes.</p>
   </div>
 </section>
 
@@ -294,12 +293,6 @@
   var q = new URLSearchParams(location.search);
   function pick(keys) { for (var i = 0; i < keys.length; i++) { var v = q.get(keys[i]); if (v) return v; } return ""; }
 
-  // Personalise the hero if the booking redirect passes a first name.
-  var first = pick(["first_name", "firstName", "contact_first_name", "name"]).split(" ")[0];
-  if (first && /^[\p{L}' -]{1,30}$/u.test(first)) {
-    document.querySelector("[data-first-name]").textContent = first + ", ";
-    document.querySelector("[data-you]").textContent = "you";
-  }
 
   // Video: set data-src on .video to a YouTube/Loom embed URL.
   var v = document.querySelector(".video"), src = v && v.getAttribute("data-src");
