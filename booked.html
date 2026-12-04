@@ -15,7 +15,6 @@
   :root {
     --bg: #070b14; --panel: #111a2e; --line: #1e2a44;
     --blue: #1f5eff; --blue-hi: #4d82ff;
-    --alert: #e5484d; --alert-bg: #fff1f1;
     --page: #f4f6fb; --card: #fff; --edge: #e3e8f2;
     --ink: #0a0f1e; --text: #1a2133; --muted: #4a5670;
     --ok: #16a34a;
@@ -52,32 +51,34 @@
   .video-cap { text-align: center; color: var(--muted); font-size: 14px; margin-top: 10px; }
 
   /* Steps */
-  .steps-card { background: var(--card); border: 1px solid var(--edge); border-radius: 18px; margin: 48px 0 0; overflow: hidden; box-shadow: 0 10px 30px rgba(10,15,30,.06); }
-  @media (min-width: 900px) { .steps-card { width: min(1080px, calc(100vw - 32px)); margin-left: 50%; transform: translateX(-50%); } }
-  .steps-head { padding: 24px 20px 18px; text-align: center; border-bottom: 1px solid var(--edge); }
+  .steps-card { background: var(--card); border: 1px solid var(--edge); border-radius: 20px; margin: 48px 0 0; padding: 28px 20px 22px; box-shadow: 0 10px 30px rgba(10,15,30,.06); }
+  @media (min-width: 900px) { .steps-card { width: min(1080px, calc(100vw - 32px)); margin-left: 50%; transform: translateX(-50%); padding: 36px 32px 32px; } }
+  .steps-head { text-align: center; margin-bottom: 22px; }
   .steps-head h2 { font-size: clamp(24px, 5vw, 32px); font-weight: 900; }
-  .steps-head p { color: var(--muted); margin-top: 6px; }
-  .steps { list-style: none; display: grid; grid-template-columns: 1fr; }
-  @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); } }
-  .step { padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; }
-  .step + .step { border-top: 1px solid var(--edge); }
-  @media (min-width: 900px) { .step + .step { border-top: 0; border-left: 1px solid var(--edge); } }
-  .step > div:last-child { display: flex; flex-direction: column; flex: 1; }
-  .step h3 { font-size: 19px; font-weight: 800; margin: 0 0 6px; line-height: 1.25; }
-  .step p { color: var(--muted); font-size: 15.5px; }
+  .steps { list-style: none; display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+  .step { position: relative; padding: 22px 20px 20px; border-radius: 14px; background: #f6f8fd; border: 1px solid #e8edf7; display: flex; flex-direction: column; }
+  .step h3 { font-size: 18.5px; font-weight: 800; line-height: 1.25; margin: 14px 0 6px; color: var(--ink); }
+  .step p { color: var(--muted); font-size: 15.5px; line-height: 1.55; }
+  .step p strong { color: var(--ink); }
   .step .actions { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 16px; }
   .step .actions .btn { width: 100%; }
-  .step .actions[hidden] { display: none; }
-  .step.urgent { background: var(--alert-bg); }
-  .step.urgent .num { background: var(--alert); }
-  .num { width: 44px; height: 44px; border-radius: 12px; background: var(--blue); color: #fff; display: grid; place-items: center; font: 900 20px/1 Archivo, sans-serif; }
+  .step .actions[hidden], .step .hint[hidden] { display: none; }
+  .num { width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font: 900 18px/1 Archivo, sans-serif;
+    box-shadow: 0 6px 16px -6px rgba(31,94,255,.6); }
+  @media (max-width: 899px) {
+    .step { display: grid; grid-template-columns: 40px 1fr; column-gap: 14px; padding: 18px 16px; }
+    .step .num { grid-row: 1 / span 3; }
+    .step h3 { margin-top: 8px; }
+    .step .actions, .step .hint { grid-column: 2; }
+  }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 10px; font: 700 16px/1 Inter, sans-serif; text-decoration: none; border: 0; cursor: pointer; }
   .btn-primary { background: var(--blue); color: #fff; }
   .btn-primary:hover { background: #1a50db; }
   .btn-ghost { background: #eef2fb; color: var(--ink); }
   .btn-ghost:hover { background: #e2e8f6; }
   .btn svg { width: 18px; height: 18px; flex: none; }
-  .hint { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .hint { font-size: 14px; color: var(--muted); margin-top: 12px; }
 
   /* Read section */
   .read { background: var(--card); border: 1px solid var(--edge); border-radius: 16px; padding: 28px 20px; margin: 48px 0 0; }
@@ -146,56 +147,36 @@
   <section class="steps-card">
   <div class="steps-head">
     <h2>Do these 3 things before your call</h2>
-    <p>Your time slot is held for you, but it isn't locked in until step 1 is done.</p>
   </div>
 
   <ol class="steps">
-    <li class="step urgent">
+    <li class="step">
       <div class="num">1</div>
-      <div>
-        <h3>Text or email back "YES" to confirm your spot</h3>
-        <p>We just sent you a text and an email. Reply <strong>YES</strong> to either one so we know you'll pick up when Ethan calls. If we don't hear back, your time may go to someone else.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="sms:+16507197145?&amp;body=YES">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            Text YES now
-          </a>
-        </div>
-        <p class="hint">Texting from a computer? Send YES to <strong>(650) 719-7145</strong>, or reply YES to the email from "Ethan | Tradie Ads".</p>
-      </div>
+      <h3>Reply "YES" to confirm your spot</h3>
+      <p>We just sent you a text and an email. Reply <strong>YES</strong> to either one so we know you'll pick up when Ethan calls.</p>
     </li>
 
     <li class="step">
       <div class="num">2</div>
-      <div>
-        <h3>Spend 10 minutes reading how we work</h3>
-        <p>Read the overview below so we can skip the basics on the call. That way the whole conversation is about you: your area, your goals and how many jobs you want.</p>
-        <div class="actions">
-          <a class="btn btn-ghost" href="#read">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
-            Start reading
-          </a>
-        </div>
-      </div>
+      <h3>Read how we work (10 minutes)</h3>
+      <p>Read the overview below so we can skip the basics. Then the whole call is about you: your area, your goals and how many jobs you want.</p>
     </li>
 
     <li class="step">
       <div class="num">3</div>
-      <div>
-        <h3>Put the call in your calendar</h3>
-        <p>Block out the time so a job doesn't run over it. Ethan will call you from <strong>(650) 719-7145</strong>, so save that number too.</p>
-        <div class="actions" data-cal-buttons hidden>
-          <a class="btn btn-ghost" data-cal="google" href="#" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-            Google Calendar
-          </a>
-          <a class="btn btn-ghost" data-cal="ics" href="#" download="tradie-ads-call.ics">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-            Apple / Outlook
-          </a>
-        </div>
-        <p class="hint" data-cal-fallback>Open the confirmation email we just sent and tap <strong>Add to calendar</strong>. It has your exact time.</p>
+      <h3>Put the call in your calendar</h3>
+      <p>Block out the time so a job doesn't run over it, and save Ethan's number: <strong style="white-space:nowrap">(650) 719-7145</strong>.</p>
+      <div class="actions" data-cal-buttons hidden>
+        <a class="btn btn-ghost" data-cal="google" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Google Calendar
+        </a>
+        <a class="btn btn-ghost" data-cal="ics" href="#" download="tradie-ads-call.ics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Apple / Outlook
+        </a>
       </div>
+      <p class="hint" data-cal-fallback>Tap <strong>Add to calendar</strong> in the confirmation email we just sent.</p>
     </li>
   </ol>
   </section>
@@ -318,7 +299,7 @@
     document.querySelector('[data-cal="google"]').href = g;
     document.querySelector('[data-cal="ics"]').href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
     document.querySelector("[data-cal-buttons]").hidden = false;
-    document.querySelector("[data-cal-fallback]").textContent = "Or use the Add to calendar link in the confirmation email we just sent.";
+    document.querySelector("[data-cal-fallback]").hidden = true;
   }
 
   document.querySelector("[data-yr]").textContent = new Date().getFullYear();
