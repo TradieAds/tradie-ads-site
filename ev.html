@@ -172,7 +172,7 @@
 <div class="qz" id="apply" role="dialog" aria-modal="true" aria-label="Apply to work with Tradie Ads" hidden>
   <div class="qz-top"><div class="qz-bar" aria-hidden="true"><i></i></div><button type="button" class="qz-x" aria-label="Close">&times;</button></div>
   <div class="qz-body" aria-live="polite"></div>
-  <div class="qz-foot"><button type="button" class="qz-back">&larr; Back</button><span class="qz-hint" data-count></span></div>
+  <div class="qz-foot"><button type="button" class="qz-back">&larr; Back</button></div>
   <input class="qz-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 </div>
 
@@ -196,8 +196,10 @@
     { key: "company", type: "text", q: "What's your company name?", ph: "Enter your answer", ac: "organization", last: true }
   ];
   var box = document.getElementById("apply"), body = box.querySelector(".qz-body"), bar = box.querySelector(".qz-bar i");
-  var back = box.querySelector(".qz-back"), count = box.querySelector("[data-count]"), hp = box.querySelector(".qz-hp");
+  var back = box.querySelector(".qz-back"), hp = box.querySelector(".qz-hp");
   var ans = {}, i = 0, opener = null, busy = false;
+  // Progress shown on each screen: big jumps through the 4 questions, so they're already ~90% done when contact details start.
+  var PROGRESS = [10, 35, 55, 75, 90, 93, 96, 98];
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function valid(st, v) {
@@ -208,8 +210,8 @@
   }
   function render() {
     var st = STEPS[i]; body.innerHTML = ""; busy = false;
-    bar.style.width = (i / STEPS.length * 100) + "%";
-    back.hidden = i === 0; count.textContent = (i + 1) + " of " + STEPS.length;
+    bar.style.width = PROGRESS[i] + "%";
+    back.hidden = i === 0;
     var wrap = el("div", "qz-step"); body.appendChild(wrap);
     wrap.appendChild(el("span", "qz-num", (i + 1) + " \u2192"));
     var h = el("h2", "qz-q", st.q); h.id = "qz-q"; wrap.appendChild(h);
