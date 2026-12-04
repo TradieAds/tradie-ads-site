@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --yellow: #ffd60a; --bg: #070b14; --line: #1e2a44; --text: #eef2fb; --muted: #93a0bb; --blue: #1f5eff; --blue-hi: #4d82ff; --blue-glow: rgba(31,94,255,.45); }
+  :root { --lime: #a3e635; --bg: #070b14; --line: #1e2a44; --text: #eef2fb; --muted: #93a0bb; --blue: #1f5eff; --blue-hi: #4d82ff; --blue-glow: rgba(31,94,255,.45); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { -webkit-text-size-adjust: 100%; }
   body {
@@ -30,13 +30,13 @@
   header { padding: 26px 0 0; }
   header img { height: 38px; width: auto; display: inline-block; }
   main { padding: 26px 0 48px; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 800 13px/1 Archivo, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--yellow); }
-  .eyebrow::before, .eyebrow::after { content: ""; width: 24px; height: 3px; background: var(--yellow); }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 800 13px/1 Archivo, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--lime); }
+  .eyebrow::before, .eyebrow::after { content: ""; width: 24px; height: 3px; background: var(--lime); }
   h1 {
     font: 900 clamp(30px, 4.2vw, 48px)/1.06 Archivo, sans-serif; letter-spacing: -.02em; text-transform: uppercase;
     max-width: 880px; margin: 18px auto 0; text-wrap: balance;
   }
-  h1 .hl { color: var(--yellow); text-shadow: 0 0 40px rgba(255,214,10,.35); }
+  h1 .hl { color: var(--lime); text-shadow: 0 0 40px rgba(163,230,53,.35); }
   .watch { margin-top: 18px; font-weight: 600; color: var(--muted); font-size: 17px; }
   .video {
     position: relative; aspect-ratio: 16 / 9; max-width: 720px; margin: 22px auto 0; border-radius: 18px; overflow: hidden; background: #0c1220;
@@ -62,6 +62,57 @@
   .disclosure { margin: 22px auto 0; max-width: 640px; color: var(--muted); font-size: 13px; }
   footer { border-top: 1px solid var(--line); padding: 22px 0 28px; color: var(--muted); font-size: 13px; }
   footer a { color: var(--muted); }
+
+  /* ---------- apply questionnaire (one question per screen) ---------- */
+  .qz { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: rgba(7,11,20,.97); backdrop-filter: blur(10px); text-align: left; }
+  .qz[hidden] { display: none; }
+  .qz-top { display: flex; align-items: center; gap: 14px; padding: 16px 20px; }
+  .qz-bar { flex: 1; height: 6px; border-radius: 99px; background: #1a2440; overflow: hidden; }
+  .qz-bar i { display: block; height: 100%; width: 0; background: var(--lime); border-radius: 99px; transition: width .35s ease; }
+  .qz-x { width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: 28px; line-height: 1; cursor: pointer; }
+  .qz-x:hover { color: var(--text); background: rgba(255,255,255,.06); }
+  .qz-body { flex: 1; overflow-y: auto; display: flex; align-items: center; justify-content: center; padding: 20px 20px 40px; }
+  .qz-step { width: 100%; max-width: 640px; animation: qzIn .35s cubic-bezier(.2,.8,.2,1); }
+  @keyframes qzIn { from { opacity: 0; transform: translateY(18px); } }
+  .qz-num { display: inline-flex; align-items: center; gap: 8px; color: var(--lime); font: 800 14px Archivo, sans-serif; letter-spacing: .06em; }
+  .qz-q { font: 800 clamp(24px, 3.4vw, 34px)/1.2 Archivo, sans-serif; letter-spacing: -.01em; margin-top: 8px; }
+  .qz-sub { color: var(--muted); margin-top: 8px; font-size: 16px; }
+  .qz-opts { display: grid; gap: 10px; margin-top: 24px; }
+  .qz-opt { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; border-radius: 12px; cursor: pointer;
+    background: rgba(17,26,46,.9); border: 1.5px solid var(--line); color: var(--text); font: 500 17px/1.35 Inter, sans-serif; transition: border-color .15s, background .15s; }
+  .qz-opt:hover { border-color: var(--lime); }
+  .qz-opt.on { border-color: var(--lime); background: rgba(163,230,53,.12); }
+  .qz-opt kbd { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 7px; border: 1.5px solid #34425f; font: 700 13px Inter, sans-serif; color: var(--muted); }
+  .qz-opt.on kbd { background: var(--lime); border-color: var(--lime); color: #0a0f1e; }
+  .qz-opt small { display: block; color: var(--muted); font-size: 14.5px; }
+  .qz-in { width: 100%; margin-top: 22px; padding: 10px 2px; background: transparent; border: 0; border-bottom: 2px solid #34425f; color: var(--text);
+    font: 500 clamp(22px, 3vw, 28px) Inter, sans-serif; outline: none; border-radius: 0; }
+  .qz-in:focus { border-bottom-color: var(--lime); }
+  .qz-in::placeholder { color: #4b5875; }
+  .qz-err { color: #ff8a8a; font-size: 15px; margin-top: 10px; min-height: 1.4em; }
+  .qz-row { display: flex; align-items: center; gap: 14px; margin-top: 18px; flex-wrap: wrap; }
+  .qz-ok { display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border: 0; border-radius: 10px; cursor: pointer;
+    background: var(--lime); color: #0a0f1e; font: 900 16px/1 Archivo, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+  .qz-ok:hover { filter: brightness(1.08); }
+  .qz-ok[disabled] { opacity: .6; cursor: wait; }
+  .qz-hint { color: var(--muted); font-size: 13.5px; }
+  .qz-consent { display: flex; gap: 12px; align-items: flex-start; margin-top: 22px; padding: 16px; border: 1.5px solid var(--line); border-radius: 12px;
+    background: rgba(17,26,46,.9); font-size: 14.5px; color: #c4cde0; cursor: pointer; line-height: 1.5; }
+  .qz-consent input { flex: none; width: 22px; height: 22px; margin-top: 1px; accent-color: var(--lime); }
+  .qz-consent a { color: var(--lime); }
+  .qz-foot { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); }
+  .qz-back { border: 0; background: transparent; color: var(--muted); font: 600 15px Inter, sans-serif; cursor: pointer; padding: 8px 4px; }
+  .qz-back:hover { color: var(--text); }
+  .qz-back[hidden] { visibility: hidden; display: inline; }
+  .qz-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  body.qz-open { overflow: hidden; }
+  @media (max-width: 620px) {
+    .qz-body { align-items: flex-start; padding-top: 28px; }
+    .qz-opt { font-size: 16px; padding: 13px 14px; }
+    .qz-ok { width: 100%; justify-content: center; padding: 17px; }
+    .qz-hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .qz-step { animation: none; } .qz-bar i { transition: none; } }
   @media (max-width: 620px) {
     header { padding-top: 18px; } header img { height: 32px; }
     main { padding: 24px 0 40px; }
@@ -92,7 +143,7 @@
       title="A message from Ethan at Tradie Ads" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
   </div>
 
-  <a class="btn" href="https://api.leadconnectorhq.com/widget/bookings/tradie-ads-strategy-call">
+  <a class="btn js-apply" href="https://api.leadconnectorhq.com/widget/bookings/tradie-ads-strategy-call">
     Apply now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </a>
 
@@ -106,7 +157,7 @@
       <figure><img src="assets/results/mike.jpg" width="800" height="800" loading="lazy" alt="Text from Mike: 25 solar leads at about $48 each, then 2 deals under contract for $72,000."></figure>
     </div>
     <p class="disclosure">Results are from client campaigns Ethan ran before starting Tradie Ads, including at Ad Blitz. Your results will depend on your market, your offer and how fast you follow up.</p>
-    <a class="btn" href="https://api.leadconnectorhq.com/widget/bookings/tradie-ads-strategy-call">
+    <a class="btn js-apply" href="https://api.leadconnectorhq.com/widget/bookings/tradie-ads-strategy-call">
       Apply now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </a>
   </section>
@@ -115,6 +166,117 @@
 <footer>
   <div class="wrap">&copy; Tradie Ads &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></div>
 </footer>
+
+<div class="qz" id="apply" role="dialog" aria-modal="true" aria-label="Apply to work with Tradie Ads" hidden>
+  <div class="qz-top"><div class="qz-bar" aria-hidden="true"><i></i></div><button type="button" class="qz-x" aria-label="Close">&times;</button></div>
+  <div class="qz-body" aria-live="polite"></div>
+  <div class="qz-foot"><button type="button" class="qz-back">&larr; Back</button><span class="qz-hint" data-count></span></div>
+  <input class="qz-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+</div>
+
+<script src="assets/dashboard-config.js"></script>
+<script>
+(function () {
+  var BOOKING = "https://api.leadconnectorhq.com/widget/bookings/tradie-ads-strategy-call";
+  var API = window.TA_LEADS_API || "";
+  // Same questions as the Facebook lead form; option values must match the GHL dropdowns word for word.
+  var STEPS = [
+    { key: "timeline", type: "choice", q: "How soon would you be looking to have leads coming in?",
+      options: ["Immediately/ASAP", "Within The Next 7 days", "Within A Month"] },
+    { key: "tried_fb", type: "choice", q: "Have you tried Facebook advertising before?", options: ["Yes", "No, never"] },
+    { key: "size", type: "choice", q: "What's the current size of your company?",
+      options: ["Small / It's just me for now", "Medium / I have a team of guys who do the installations", "Large / I have a sales, marketing & fulfillment team in place"] },
+    { key: "name", type: "text", q: "What's your full name?", ph: "Type your name", ac: "name" },
+    { key: "company", type: "text", q: "What's your company name?", ph: "Type your company name", ac: "organization" },
+    { key: "email", type: "email", q: "What's your best email?", ph: "name@company.com", ac: "email" },
+    { key: "phone", type: "tel", q: "What's the best number to reach you?", sub: "Ethan will call you from (650) 719-7145.", ph: "(555) 555-5555", ac: "tel" },
+    { key: "consent", type: "consent", q: "Last step: confirm and pick a time for your call" }
+  ];
+  var box = document.getElementById("apply"), body = box.querySelector(".qz-body"), bar = box.querySelector(".qz-bar i");
+  var back = box.querySelector(".qz-back"), count = box.querySelector("[data-count]"), hp = box.querySelector(".qz-hp");
+  var ans = {}, i = 0, opener = null, busy = false;
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function valid(st, v) {
+    if (st.type === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "" : "Please enter a valid email.";
+    if (st.type === "tel") { var d = v.replace(/\D/g, ""); return d.length >= 10 && d.length <= 15 ? "" : "Please enter a valid phone number."; }
+    if (st.key === "name") return v.trim().length >= 2 ? "" : "Please enter your name.";
+    return v.trim() ? "" : "Please fill this in.";
+  }
+  function render() {
+    var st = STEPS[i]; body.innerHTML = ""; busy = false;
+    bar.style.width = (i / STEPS.length * 100) + "%";
+    back.hidden = i === 0; count.textContent = (i + 1) + " of " + STEPS.length;
+    var wrap = el("div", "qz-step"); body.appendChild(wrap);
+    wrap.appendChild(el("span", "qz-num", (i + 1) + " \u2192"));
+    var h = el("h2", "qz-q", st.q); h.id = "qz-q"; wrap.appendChild(h);
+    if (st.sub) wrap.appendChild(el("p", "qz-sub", st.sub));
+    if (st.type === "choice") {
+      var list = el("div", "qz-opts"); list.setAttribute("role", "radiogroup"); list.setAttribute("aria-labelledby", "qz-q"); wrap.appendChild(list);
+      st.options.forEach(function (o, n) {
+        var b = el("button", "qz-opt" + (ans[st.key] === o ? " on" : "")); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(ans[st.key] === o));
+        b.appendChild(el("kbd", null, String.fromCharCode(65 + n)));
+        var parts = o.split(" / "), t = el("span", null, parts[0]); if (parts[1]) t.appendChild(el("small", null, parts[1])); b.appendChild(t);
+        b.addEventListener("click", function () { pick(st, o, b); }); list.appendChild(b);
+      });
+      setTimeout(function () { (list.querySelector(".on") || list.firstChild).focus(); }, 30);
+    } else if (st.type === "consent") {
+      var lab = el("label", "qz-consent"), cb = el("input"); cb.type = "checkbox"; cb.checked = !!ans.consent;
+      var txt = el("span"); txt.innerHTML = "By submitting, you agree to receive calls, texts and emails from Tradie Ads about our services at the number provided. Msg &amp; data rates may apply. Msg frequency varies. Reply STOP to opt out, HELP for help. See our <a href=\"privacy.html\" target=\"_blank\" rel=\"noopener\">privacy policy</a>.";
+      lab.appendChild(cb); lab.appendChild(txt); wrap.appendChild(lab);
+      var err = el("p", "qz-err"); wrap.appendChild(err);
+      var row = el("div", "qz-row"), ok = el("button", "qz-ok", "Submit & pick a time \u2192"); ok.type = "button"; row.appendChild(ok); wrap.appendChild(row);
+      ok.addEventListener("click", function () { if (!cb.checked) { err.textContent = "Please tick the box to continue."; return; } ans.consent = true; submit(ok); });
+      setTimeout(function () { cb.focus(); }, 30);
+    } else {
+      var inp = el("input", "qz-in"); inp.type = st.type; inp.placeholder = st.ph || ""; inp.autocomplete = st.ac || "off"; inp.value = ans[st.key] || "";
+      inp.setAttribute("aria-labelledby", "qz-q"); if (st.type === "tel") inp.inputMode = "tel";
+      wrap.appendChild(inp);
+      var e2 = el("p", "qz-err"); wrap.appendChild(e2);
+      var r2 = el("div", "qz-row"), b2 = el("button", "qz-ok", "OK \u2713"); b2.type = "button"; r2.appendChild(b2); r2.appendChild(el("span", "qz-hint", "press Enter \u21b5")); wrap.appendChild(r2);
+      var go = function () { var m = valid(st, inp.value); if (m) { e2.textContent = m; inp.focus(); return; } ans[st.key] = inp.value.trim(); next(); };
+      b2.addEventListener("click", go);
+      inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); go(); } });
+      setTimeout(function () { inp.focus(); }, 30);
+    }
+  }
+  function pick(st, o, b) {
+    if (busy) return; busy = true; ans[st.key] = o;
+    [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", String(x === b)); });
+    setTimeout(next, 260);
+  }
+  function next() { if (i < STEPS.length - 1) { i++; render(); } }
+  function submit(btn) {
+    btn.disabled = true; btn.textContent = "Sending\u2026";
+    var payload = { action: "apply", website: hp.value, consent: true };
+    ["timeline", "tried_fb", "size", "name", "company", "email", "phone"].forEach(function (k) { payload[k] = ans[k]; });
+    var parts = ans.name.split(" "), q = new URLSearchParams({ first_name: parts[0], last_name: parts.slice(1).join(" "), email: ans.email, phone: ans.phone });
+    var done = false, go = function () { if (done) return; done = true; bar.style.width = "100%"; location.href = BOOKING + "?" + q.toString(); };
+    if (!API) return go();
+    // text/plain keeps it a "simple" request, so Apps Script needs no CORS preflight. Go to the calendar either way:
+    // if saving fails, the booking still captures them.
+    fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+      .catch(function () {}).then(go);
+    setTimeout(go, 8000);
+  }
+  function open(e) {
+    e.preventDefault(); opener = e.currentTarget; box.hidden = false; document.body.classList.add("qz-open"); render();
+  }
+  function close() { box.hidden = true; document.body.classList.remove("qz-open"); if (opener) opener.focus(); }
+  document.querySelectorAll(".js-apply").forEach(function (a) { a.addEventListener("click", open); });
+  box.querySelector(".qz-x").addEventListener("click", close);
+  back.addEventListener("click", function () { if (i > 0) { i--; render(); } });
+  document.addEventListener("keydown", function (e) {
+    if (box.hidden) return;
+    if (e.key === "Escape") return close();
+    var st = STEPS[i];
+    if (st.type === "choice" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      var n = e.key.toUpperCase().charCodeAt(0) - 65;
+      if (e.key.length === 1 && n >= 0 && n < st.options.length) { var btns = body.querySelectorAll(".qz-opt"); pick(st, st.options[n], btns[n]); }
+    }
+  });
+})();
+</script>
 
 </body>
 </html>
