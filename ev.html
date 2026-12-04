@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #070b14; --line: #1e2a44; --text: #eef2fb; --muted: #93a0bb; --blue: #1f5eff; --blue-hi: #4d82ff; --blue-glow: rgba(31,94,255,.45); }
+  :root { --yellow: #ffd60a; --bg: #070b14; --line: #1e2a44; --text: #eef2fb; --muted: #93a0bb; --blue: #1f5eff; --blue-hi: #4d82ff; --blue-glow: rgba(31,94,255,.45); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { -webkit-text-size-adjust: 100%; }
   body {
@@ -30,13 +30,13 @@
   header { padding: 26px 0 0; }
   header img { height: 38px; width: auto; display: inline-block; }
   main { padding: 26px 0 48px; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 800 13px/1 Archivo, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--blue-hi); }
-  .eyebrow::before, .eyebrow::after { content: ""; width: 24px; height: 3px; background: var(--blue); }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 800 13px/1 Archivo, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--yellow); }
+  .eyebrow::before, .eyebrow::after { content: ""; width: 24px; height: 3px; background: var(--yellow); }
   h1 {
     font: 900 clamp(30px, 4.2vw, 48px)/1.06 Archivo, sans-serif; letter-spacing: -.02em; text-transform: uppercase;
     max-width: 880px; margin: 18px auto 0; text-wrap: balance;
   }
-  h1 .hl { color: var(--blue-hi); text-shadow: 0 0 40px var(--blue-glow); }
+  h1 .hl { color: var(--yellow); text-shadow: 0 0 40px rgba(255,214,10,.35); }
   .watch { margin-top: 18px; font-weight: 600; color: var(--muted); font-size: 17px; }
   .video {
     position: relative; aspect-ratio: 16 / 9; max-width: 720px; margin: 22px auto 0; border-radius: 18px; overflow: hidden; background: #0c1220;
